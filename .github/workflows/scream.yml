@@ -1,0 +1,24 @@
+name: Cache Scream
+on:
+  push:
+    paths: ['.github/workflows/scream.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          mkdir -p art
+          curl --fail --location --retry 3 -A 'ART HUNT educational game (GitHub wato112233/art-hunt)' 'https://upload.wikimedia.org/wikipedia/commons/f/f4/The_Scream.jpg' -o art/scream.jpg
+          python -c "from PIL import Image; Image.open('art/scream.jpg').verify()"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add art/scream.jpg
+          git diff --cached --quiet || git commit -m 'Cache Munch Scream 1893'
+          git pull --rebase origin main
+          git push
