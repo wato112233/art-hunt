@@ -29,11 +29,11 @@ function scoreSemantic(prob,visual){
  const inventive=clamp((creative-.04)/.55);
  const context=clamp(atmosphere+faithful*.55+color*.35);
  const raw=[
- 25*clamp(.68*strong+.24*pose+.08*visual.shape),
- 20*clamp(.45*strong+.45*composition+.10*visual.composition),
+ 25*clamp(.68*strong+.24*pose+.08*visual.shape+.16*atmosphere),
+ 20*clamp(.45*strong+.45*composition+.10*visual.composition+.23*atmosphere),
  15*clamp(.62*color+.23*visual.color+.15*context),
- 15*clamp(.50*strong+.35*mood+.15*visual.mood),
- 25*clamp(.72*strong+.28*Math.max(inventive,pose))
+ 15*clamp(.50*strong+.35*mood+.15*visual.mood+.38*atmosphere),
+ 25*clamp(.72*strong+.28*Math.max(inventive,pose)+.40*atmosphere)
  ];
  // High scores require evidence of the defining motif; palette alone cannot unlock them.
  // A creative parody can score highly without matching the original palette.
