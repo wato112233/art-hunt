@@ -1,9 +1,9 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ART HUNT</title><style>*{box-sizing:border-box}body{margin:0;background:#101411;color:#f3f5f2;font:16px system-ui}main{max-width:480px;margin:auto;padding:24px}h1{font-size:54px;letter-spacing:-3px;color:#caff42;margin:30px 0 0}small{color:#a0aa9e;letter-spacing:2px}button,label.btn{display:block;width:100%;padding:16px;margin:12px 0;border:0;border-radius:12px;background:#caff42;color:#101411;font-weight:bold;font-size:17px;text-align:center;cursor:pointer}button.secondary{background:#283029;color:white}img{width:100%;max-height:45vh;object-fit:contain;background:#202620;border-radius:12px}section[hidden]{display:none}p{line-height:1.6}input[type=file]{width:100%;color:white}progress{width:100%;accent-color:#caff42}#score{font-size:64px;color:#caff42;font-weight:bold}a{color:#caff42}button:disabled{opacity:.4;cursor:not-allowed;background:#41483e;color:#c4c9c0}input[type=file]{position:absolute;width:1px;height:1px;opacity:0} </style><main><small>VISUAL CHALLENGE / v0.1.5 TEST</small><h1>ART HUNT</h1><section id="home"><p>日常の中に、アートを見つけよう。</p><button id="start">GAME START</button><p>試作品：写真と作品の形状・構図・色彩・質感を部分的な再現も評価します。創造性は暫定指標です。</p></section><section id="hunt" hidden><h2 id="name"></h2><img id="art" alt="お題の作品"><p id="status" role="status"></p><button id="retry" class="secondary">作品を再読み込み</button><button id="next" class="secondary">同じ作品で再挑戦</button><label class="btn" for="camera">写真を撮る</label><input id="camera" type="file" accept="image/*" capture="environment"><label class="btn" for="file">写真を選ぶ</label><input id="file" type="file" accept="image/*"><img id="photo" hidden alt="提出する写真"><button id="submit" disabled>写真を提出</button><p id="submitStatus" role="status"></p><button id="back" class="secondary">タイトルへ</button></section><section id="result" hidden><small>VISUAL MATCH / 仮評価</small><div id="score"></div><div id="details"></div><p>画像特徴による調整版の暫定評価です。創造性は形状・構図の再現度から推定しており、発想や意味を理解するAIは未実装です。</p><button id="again">もう一度</button><button id="end" class="secondary">タイトルへ</button></section></main><script>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ART HUNT</title><style>*{box-sizing:border-box}body{margin:0;background:#101411;color:#f3f5f2;font:16px system-ui}main{max-width:480px;margin:auto;padding:24px}h1{font-size:54px;letter-spacing:-3px;color:#caff42;margin:30px 0 0}small{color:#a0aa9e;letter-spacing:2px}button,label.btn{display:block;width:100%;padding:16px;margin:12px 0;border:0;border-radius:12px;background:#caff42;color:#101411;font-weight:bold;font-size:17px;text-align:center;cursor:pointer}button.secondary{background:#283029;color:white}img{width:100%;max-height:45vh;object-fit:contain;background:#202620;border-radius:12px}section[hidden]{display:none}p{line-height:1.6}input[type=file]{width:100%;color:white}progress{width:100%;accent-color:#caff42}#score{font-size:64px;color:#caff42;font-weight:bold}a{color:#caff42}button:disabled{opacity:.4;cursor:not-allowed;background:#41483e;color:#c4c9c0}input[type=file]{position:absolute;width:1px;height:1px;opacity:0} </style><main><small>VISUAL CHALLENGE / v0.1.6 AI TEST</small><h1>ART HUNT</h1><section id="home"><p>日常の中に、アートを見つけよう。</p><button id="start">GAME START</button><p>試作品：AIで作品の特徴やユニークな再現を評価します。初回はAIモデルのダウンロードが必要です。写真はブラウザ内で解析します。Wi-Fi推奨。</p></section><section id="hunt" hidden><h2 id="name"></h2><img id="art" alt="お題の作品"><p id="status" role="status"></p><button id="retry" class="secondary">作品を再読み込み</button><button id="next" class="secondary">同じ作品で再挑戦</button><label class="btn" for="camera">写真を撮る</label><input id="camera" type="file" accept="image/*" capture="environment"><label class="btn" for="file">写真を選ぶ</label><input id="file" type="file" accept="image/*"><img id="photo" hidden alt="提出する写真"><button id="submit" disabled>写真を提出</button><p id="submitStatus" role="status"></p><button id="back" class="secondary">タイトルへ</button></section><section id="result" hidden><small>AI MATCH / 試験評価</small><div id="score"></div><p id="aiComment"></p><div id="details"></div><p id="diagnostic"></p><p>画像認識AIと画像特徴による試験採点です。創造性はAIの分類結果から推定しており、発想そのものを理解できるわけではありません。</p><button id="again">もう一度</button><button id="end" class="secondary">タイトルへ</button></section></main><script>
 const $=id=>document.getElementById(id);
 const works=[[436535,'星月夜ではなく、糸杉のある麦畑'],[437984,'睡蓮'],[436532,'自画像'],[436533,'アルルの女'],[437127,'真珠の耳飾りではなく、フェルメール作品'],[437133,'フェルメール作品'],[436524,'ゴッホ作品'],[437112,'ターナー作品'],[437329,'モネ作品'],[436121,'絵画作品']];
 let current=-1,token=0,artReady=false,photoReady=false,url=null;
 function screen(id){for(const x of ['home','hunt','result'])$(x).hidden=x!==id}
-function ready(){$('submit').disabled=!(artReady&&photoReady);$('submitStatus').textContent=!artReady?'お題の画像が読み込まれるまで提出できません。':!photoReady?'写真を撮影または選択してください。':''}
+function ready(){$('submit').disabled=busy||!(artReady&&photoReady);$('submitStatus').textContent=!artReady?'お題の画像が読み込まれるまで提出できません。':!photoReady?'写真を撮影または選択してください。':''}
 async function load(){const t=++token;artReady=false;ready();$('art').removeAttribute('src');$('status').textContent='作品を読み込み中…';$('name').textContent='ART TARGET';try{const item={title:'叫び（1893）',artist:'Edvard Munch',image:'art/scream.jpg?v=2'};if(!item)throw Error();const w={title:item.title,artistDisplayName:item.artist,primaryImageSmall:item.image};if(t!==token)return;if(!w.primaryImageSmall)throw Error();$('name').textContent=w.title+' / '+(w.artistDisplayName||'作者不明');const im=$('art');im.onload=()=>{if(t!==token)return;try{features(im);artReady=true;$('status').textContent='似ている風景や物を探してください。';ready()}catch(e){$('status').textContent='作品画像を解析できません。別の作品を選んでください。'}};im.onerror=()=>{if(t===token)$('status').textContent='画像の読み込みに失敗しました。再読み込みしてください。'};im.src=w.primaryImageSmall}catch(e){if(t===token)$('status').textContent='作品データの準備中、または取得に失敗しました。時間をおいて再読み込みしてください。'}}
 function next(){current=0;photoReady=false;$('photo').hidden=true;$('camera').value=$('file').value='';if(url)URL.revokeObjectURL(url);url=null;screen('hunt');load()}
 function pick(e){const f=e.target.files[0];if(!f)return;photoReady=false;ready();if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);const p=$('photo');p.onload=()=>{photoReady=true;p.hidden=false;ready()};p.onerror=()=>{$('status').textContent='写真を開けません。別の写真を選んでください。'};p.src=url}
@@ -17,18 +17,68 @@ return {hist,grid,texture,edges,l};
 const clamp=v=>Math.max(0,Math.min(1,v));
 function overlap(a,b){const sa=a.reduce((s,v)=>s+v,0),sb=b.reduce((s,v)=>s+v,0);if(!sa||!sb)return 0;return a.reduce((s,v,i)=>s+Math.min(v/sa,b[i]/sb),0)}
 function distance(a,b){return a.reduce((s,v,i)=>s+Math.abs(v-b[i]),0)/a.length}
-function evaluate(a,b){
-const lift=v=>Math.pow(clamp(v),.48);
-const global=overlap(a.edges,b.edges);
-const center=overlap([ ...a.edges.slice(5*8,7*8), ...a.edges.slice(9*8,11*8) ],[ ...b.edges.slice(5*8,7*8), ...b.edges.slice(9*8,11*8) ]);
-const shape=lift(.45*global+.55*center);
-const composition=lift(clamp(1-distance(a.grid,b.grid)*2.5));
-const color=lift(overlap(a.hist,b.hist));
-const mood=lift(clamp(1-distance(a.texture,b.texture)*9))*(.65+.35*shape);
-const creative=lift(Math.sqrt(center*global))*(.65+.35*composition);
-const scores=[shape*25,composition*20,color*15,mood*15,creative*25];
-return {scores,total:Math.round(scores.reduce((s,v)=>s+v,0))};
+const aiLabels=["an accurate photographic reenactment of Edvard Munch's painting The Scream, with a screaming face and hands against the cheeks","a clever and recognizable parody of Edvard Munch's The Scream using everyday objects, food, toys, animals or an unconventional subject","a landscape with a dramatic sunset and a solitary figure, resembling only the background of The Scream","an ordinary everyday snapshot unrelated to Edvard Munch's The Scream","a front-facing screaming face or face-like object framed by two hands or hand-like shapes","a person or object without a screaming face framed by hands","a dramatic composition with a prominent central figure or face and diagonal perspective","a casual composition without a prominent central figure or face","an orange red sunset with blue or dark contrasting colors","an ordinary scene without dramatic sunset colors","an expression of shock, anxiety or a comical scream","a calm neutral expression or ordinary still life"];
+function scoreSemantic(prob,visual){
+ const clamp=x=>Math.max(0,Math.min(1,x));
+ const pair=(i,j)=>prob[i]/Math.max(1e-12,prob[i]+prob[j]);
+ const mass=Math.max(1e-12,prob.slice(0,4).reduce((a,b)=>a+b,0));
+ const [faithful,creative,atmosphere,unrelated]=prob.slice(0,4).map(x=>x/mass);
+ const pose=pair(4,5),composition=pair(6,7),color=pair(8,9),mood=pair(10,11);
+ const core=clamp(Math.max(faithful+creative,Math.min(pose,mood)*.92));
+ const strong=clamp((core-.20)/.65);
+ const inventive=clamp((creative-.04)/.55);
+ const context=clamp(atmosphere+faithful*.55+color*.35);
+ const raw=[
+ 25*clamp(.68*strong+.24*pose+.08*visual.shape),
+ 20*clamp(.45*strong+.45*composition+.10*visual.composition),
+ 15*clamp(.62*color+.23*visual.color+.15*context),
+ 15*clamp(.50*strong+.35*mood+.15*visual.mood),
+ 25*clamp(.72*strong+.28*Math.max(inventive,pose))
+ ];
+ // High scores require evidence of the defining motif; palette alone cannot unlock them.
+ // A creative parody can score highly without matching the original palette.
+ const ceiling=clamp((20+35*context+80*strong)/100)*100;
+ const sum=raw.reduce((a,b)=>a+b,0);
+ const factor=Math.min(1,ceiling/Math.max(1e-12,sum));
+ const scores=raw.map(v=>v*factor);
+ const total=Math.round(scores.reduce((a,b)=>a+b,0));
+ const type=strong>=.65?(creative>faithful?"ユニークな再現":"作品の特徴を捉えた再現"):context>=.55?"色彩・雰囲気に共通点":"作品との共通点が少ない";
+ return {scores,total,type,signals:{faithful,creative,atmosphere,unrelated,pose,composition,color,mood,core}};
 }
-$('submit').onclick=()=>{try{const {scores,total}=evaluate(features($('art')),features($('photo')));$('score').textContent=total+'%';const caps=[25,20,15,15,25];$('details').replaceChildren(...scores.map((v,i)=>{const p=document.createElement('p');p.textContent=['形状','構図','色彩','雰囲気・特徴','創造性（暫定指標）'][i]+'：'+v.toFixed(1)+' / '+caps[i]+'点';const bar=document.createElement('progress');bar.max=caps[i];bar.value=v;p.append(bar);return p}));screen('result')}catch(e){$('status').textContent='解析できませんでした。別の画像をお試しください。'}};
+let modelPromise=null,busy=false;
+function getAI(){
+ if(!modelPromise) modelPromise=(async()=>{
+  const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+  env.allowLocalModels=false;
+  env.backends.onnx.wasm.numThreads=1;
+  return await pipeline('zero-shot-image-classification','Xenova/clip-vit-base-patch32',{quantized:true,progress_callback:p=>{if(busy&&p.status==='progress')$('submitStatus').textContent='AIモデルを準備中… '+Math.round(p.progress||0)+'%（ファイルごと）';}});
+ })().catch(e=>{modelPromise=null;throw e;});
+ return modelPromise;
+}
+async function evaluate(a,b,photoUrl){
+ const classifier=await getAI();
+ if(busy)$('submitStatus').textContent='AIが作品との共通点を分析中…';
+ const out=await classifier(photoUrl,aiLabels,{hypothesis_template:'{}'});
+ const prob=aiLabels.map(label=>out.find(x=>x.label===label)?.score??NaN);
+ if(prob.some(x=>!Number.isFinite(x)))throw Error('Unexpected AI output');
+ const visual={shape:overlap(a.edges,b.edges),composition:clamp(1-distance(a.grid,b.grid)*2.5),color:overlap(a.hist,b.hist),mood:clamp(1-distance(a.texture,b.texture)*9)};
+ return scoreSemantic(prob,visual);
+}
+$('submit').onclick=async()=>{
+ if(busy||!artReady||!photoReady)return;
+ const t=token,submitted=url;
+ busy=true;ready();$('submitStatus').textContent='AIモデルを読み込み中… 初回は通信量が多くなります。';
+ try{
+  const {scores,total,type,signals}=await evaluate(features($('art')),features($('photo')),submitted);
+  if(t!==token||submitted!==url)return;
+  $('score').textContent=total+'%';
+  $('aiComment').textContent=type+'（AIによる暫定判定）';
+  const caps=[25,20,15,15,25];
+  $('details').replaceChildren(...scores.map((v,i)=>{const p=document.createElement('p');p.textContent=['形状','構図','色彩','雰囲気・特徴','創造性（AI推定）'][i]+'：'+v.toFixed(1)+' / '+caps[i]+'点';const bar=document.createElement('progress');bar.max=caps[i];bar.value=v;p.append(bar);return p}));
+  $('diagnostic').textContent='AI判定参考値（確率の保証ではありません）：忠実 '+Math.round(signals.faithful*100)+' / 独創 '+Math.round(signals.creative*100)+' / 雰囲気 '+Math.round(signals.atmosphere*100)+' / 無関係 '+Math.round(signals.unrelated*100);
+  screen('result');
+ }catch(e){console.error(e);if(t===token&&submitted===url)$('status').textContent='AI採点に失敗しました。通信環境を確認し、再度提出してください。従来方式による代替採点は行いません。';}
+ finally{busy=false;ready();}
+};
 $('start').onclick=$('again').onclick=$('next').onclick=next;$('retry').onclick=load;$('camera').onchange=$('file').onchange=pick;$('back').onclick=$('end').onclick=()=>{++token;screen('home')};
 </script></html>
